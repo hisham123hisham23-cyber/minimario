@@ -22,8 +22,15 @@ jobs:
           buildozer -v android debug 2>&1 | tee build.log
       - name: Show error
         if: failure()
-        run: tail -n 60 build.log
+        run: |
+          grep -v -E "Compiling|Listing|^#     |^# *$" build.log | tail -n 60
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
+      - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: minimario-apk
           path: bin/*.apk
